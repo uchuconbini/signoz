@@ -181,9 +181,7 @@ test.describe('Dashboard Detail — Variables', () => {
 		await expect(page).not.toHaveURL(/adservice/);
 	});
 
-	test('TC-05 ALL option on a Custom variable', async ({
-		authedPage: page,
-	}) => {
+	test('TC-05 ALL option on a Custom variable', async ({ authedPage: page }) => {
 		await gotoVariablesDashboard(page, { cu_env_all: 'otel-demo' });
 
 		// $cu_env_all (nth(1)) — multi-select Custom with showALLOption: true,
@@ -202,9 +200,10 @@ test.describe('Dashboard Detail — Variables', () => {
 		// custom container (not the standard .ant-select-selection-item), so
 		// match on the option's checked state inside the dropdown listbox
 		// rather than on the closed-state chip.
-		await expect(
-			page.getByRole('option', { name: 'ALL' }),
-		).toHaveAttribute('aria-selected', 'true');
+		await expect(page.getByRole('option', { name: 'ALL' })).toHaveAttribute(
+			'aria-selected',
+			'true',
+		);
 		await expect(page).toHaveURL(/variables=/);
 	});
 
@@ -323,7 +322,10 @@ test.describe('Dashboard Detail — Variables', () => {
 		const stateUrl = page.url();
 
 		// Leave to the list, come back via browser back — URL is restored.
-		await page.getByRole('button', { name: 'Dashboard /' }).click();
+		// `force: true` — the expanded sidenav can intercept pointer events.
+		await page
+			.getByRole('button', { name: 'Dashboard /' })
+			.click({ force: true });
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await page.goBack();
 		await expect(page).toHaveURL(stateUrl);
@@ -406,10 +408,7 @@ test.describe('Dashboard Detail — Variables', () => {
 	}) => {
 		await gotoVariablesDashboard(page);
 
-		// Extract DOM order of `$<name>` labels in the variables bar and
-		// compare against the `order` sequence the seed JSON declares
-		// (tb_env=0, tb_service=1, cu_single=2, cu_env_all=3, cu_services=4,
-		// q_env=5, q_service=6, d_namespace=7).
+		// Expected order matches the `order` field in variables-dashboard.json.
 		const expected = [
 			'$tb_env',
 			'$tb_service',
@@ -420,16 +419,8 @@ test.describe('Dashboard Detail — Variables', () => {
 			'$q_service',
 			'$d_namespace',
 		];
-		// Read the on-screen label text in DOM order. Each `$<name>` label is
-		// emitted as plain text inside the variables bar — `allInnerTexts()`
-		// preserves their order. Filter to `$<word>` to exclude any other
-		// transient text inside the bar.
-		const allText = await page
-			.locator('text=/^\\$\\w+$/')
-			.allInnerTexts();
+		const allText = await page.locator('text=/^\\$\\w+$/').allInnerTexts();
 		const actual = allText.filter((t) => /^\$\w+$/.test(t));
-		// Sort comparison is intentionally strict: an order regression would
-		// silently swap pairs without a deep equal check.
 		expect(actual.slice(0, expected.length)).toEqual(expected);
 	});
 
@@ -445,8 +436,7 @@ test.describe('Dashboard Detail — Variables', () => {
 	}) => {
 		await gotoVariablesDashboard(page);
 
-		// `tb_service` is the easiest variable to remove cleanly — it's a
-		// textbox, no dependents. Delete it via Configure → Variables tab.
+		// `tb_service` (textbox, no dependents) — easiest to remove cleanly.
 		await expect(page.getByText('$tb_service', { exact: true })).toBeVisible();
 
 		await page
@@ -472,20 +462,14 @@ test.describe('Dashboard Detail — Variables', () => {
 			.last();
 		await confirm.getByRole('button', { name: 'OK' }).click();
 
-		// Configure list no longer shows it.
 		await expect(tabpanel.getByText('tb_service', { exact: true })).toHaveCount(
 			0,
 		);
 		await dialog.getByRole('button', { name: /close/i }).first().click();
 
-		// Variables bar no longer shows `$tb_service`.
-		await expect(page.getByText('$tb_service', { exact: true })).toHaveCount(
-			0,
-		);
+		await expect(page.getByText('$tb_service', { exact: true })).toHaveCount(0);
 
-		// Restore — re-PUT the seed so subsequent serial-mode tests are
-		// not affected. Only this test mutates the persisted variable map;
-		// the rest only mutate URL state.
+		// Restore the persisted variable so subsequent serial-mode tests still pass.
 		const token = await authToken(page);
 		await page.request.put(`/api/v1/dashboards/${varDashboardId}`, {
 			data: { ...variablesTemplate, title: 'detail-variables-suite' },

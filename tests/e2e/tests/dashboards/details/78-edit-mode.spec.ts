@@ -59,15 +59,9 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		await expect(
 			page.getByRole('button', { name: 'Rename', exact: true }),
 		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'Full screen' }),
-		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'New section' }),
-		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'Export JSON' }),
-		).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'New section' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Export JSON' })).toBeVisible();
 		await expect(
 			page.getByRole('button', { name: 'Copy as JSON' }),
 		).toBeVisible();
@@ -78,9 +72,7 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		).toBeHidden();
 	});
 
-	test('TC-02 Lock Dashboard exits edit mode', async ({
-		authedPage: page,
-	}) => {
+	test('TC-02 Lock Dashboard exits edit mode', async ({ authedPage: page }) => {
 		const id = await seed(page, 'edit-mode-lock');
 		await page.goto(`/dashboard/${id}`);
 
@@ -93,12 +85,8 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		await expect(
 			page.getByRole('button', { name: 'Rename', exact: true }),
 		).toBeHidden();
-		await expect(
-			page.getByRole('button', { name: 'New section' }),
-		).toBeHidden();
-		await expect(
-			page.getByRole('button', { name: 'Export JSON' }),
-		).toBeHidden();
+		await expect(page.getByRole('button', { name: 'New section' })).toBeHidden();
+		await expect(page.getByRole('button', { name: 'Export JSON' })).toBeHidden();
 	});
 
 	test('TC-03 rename dashboard — breadcrumb updates, then restore', async ({
@@ -121,9 +109,7 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		const nameInput = renameDialog.getByTestId('dashboard-name');
 		await nameInput.fill('');
 		await nameInput.fill(renamed);
-		await renameDialog
-			.getByRole('button', { name: 'Rename Dashboard' })
-			.click();
+		await renameDialog.getByRole('button', { name: 'Rename Dashboard' }).click();
 
 		await expect(
 			page.getByRole('button', {
@@ -140,9 +126,7 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		const restoreInput = restoreDialog.getByTestId('dashboard-name');
 		await restoreInput.fill('');
 		await restoreInput.fill(original);
-		await restoreDialog
-			.getByRole('button', { name: 'Rename Dashboard' })
-			.click();
+		await restoreDialog.getByRole('button', { name: 'Rename Dashboard' }).click();
 
 		await expect(
 			page.getByRole('button', {
@@ -192,9 +176,7 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		const sectionDialog = page.getByRole('dialog', { name: 'New Section' });
 		const sectionName = `e2e-section-${ts}`;
 		await sectionDialog.getByTestId('section-name').fill(sectionName);
-		await sectionDialog
-			.getByRole('button', { name: 'Create Section' })
-			.click();
+		await sectionDialog.getByRole('button', { name: 'Create Section' }).click();
 
 		const sectionTitle = page
 			.locator('.section-title')
@@ -204,7 +186,9 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		// Cleanup — remove the section. The ellipsis trigger sits on the
 		// `.row-panel` container alongside the section title; the popover it
 		// opens has rootClassName="row-settings" and renders at body level.
-		const sectionRow = sectionTitle.locator('xpath=ancestor::*[contains(@class, "row-panel")]');
+		const sectionRow = sectionTitle.locator(
+			'xpath=ancestor::*[contains(@class, "row-panel")]',
+		);
 		await sectionRow.hover();
 		await sectionRow.locator('.settings-icon').click();
 		const rowSettingsPopover = page.locator('.row-settings');
@@ -240,9 +224,7 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 	test('TC-07 Copy as JSON puts dashboard JSON on the clipboard', async ({
 		authedPage: page,
 	}) => {
-		await page
-			.context()
-			.grantPermissions(['clipboard-read', 'clipboard-write']);
+		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 
 		const ts = Date.now();
 		const title = `edit-mode-copy-${ts}`;
@@ -309,9 +291,7 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		await expect(
 			page.getByRole('button', { name: 'Rename', exact: true }),
 		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'New section' }),
-		).toBeVisible();
+		await expect(page.getByRole('button', { name: 'New section' })).toBeVisible();
 		await closeEditModeIfOpen(page);
 	});
 
@@ -332,9 +312,7 @@ test.describe('Dashboard Detail — Edit Mode', () => {
 		const nameInput = renameDialog.getByTestId('dashboard-name');
 		await nameInput.fill('');
 		await nameInput.fill(renamed);
-		await renameDialog
-			.getByRole('button', { name: 'Rename Dashboard' })
-			.click();
+		await renameDialog.getByRole('button', { name: 'Rename Dashboard' }).click();
 
 		await expect(
 			page.getByRole('button', {

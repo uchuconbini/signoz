@@ -50,7 +50,6 @@ test.afterAll(async ({ browser }) => {
 	}
 });
 
-
 /**
  * Resolve the `.row-panel` container for a section by traversing up from its
  * title text. The fixture ships two sections both literally named "Overview"
@@ -84,7 +83,7 @@ test.describe('Dashboard Detail — Sections', () => {
 	}) => {
 		await gotoApmDashboard(page);
 
-		await sectionRow(page, 'DB Metrics').locator('.lucide-chevron-up').click();
+		await sectionRow(page, 'DB Metrics').locator('.row-icon').click();
 
 		// After collapse the section title is rewritten to include the count
 		// suffix; assert with a regex so the test is robust to widget-count
@@ -96,11 +95,9 @@ test.describe('Dashboard Detail — Sections', () => {
 		// Restore: chevron-down is the row-icon variant rendered for collapsed
 		// sections. Re-resolve via the new (suffixed) title.
 		await sectionRow(page, /^DB Metrics \(\d+ widgets?\)$/)
-			.locator('.lucide-chevron-down.row-icon')
+			.locator('.row-icon')
 			.click();
-		await expect(
-			page.getByText(/^DB Metrics \(\d+ widgets?\)$/),
-		).toHaveCount(0);
+		await expect(page.getByText(/^DB Metrics \(\d+ widgets?\)$/)).toHaveCount(0);
 	});
 
 	test('TC-02 widget count matches number of panels visible before collapse', async ({
@@ -110,7 +107,9 @@ test.describe('Dashboard Detail — Sections', () => {
 
 		// The first Overview section in the APM fixture holds these four
 		// panels — they're our ground truth for the count assertion below.
-		await expect(page.getByText('Latency', { exact: true }).first()).toBeVisible();
+		await expect(
+			page.getByText('Latency', { exact: true }).first(),
+		).toBeVisible();
 		await expect(
 			page.getByText('Request rate', { exact: true }).first(),
 		).toBeVisible();
@@ -121,16 +120,14 @@ test.describe('Dashboard Detail — Sections', () => {
 			page.getByText('Top operations', { exact: true }).first(),
 		).toBeVisible();
 
-		await sectionRow(page, 'Overview', 0).locator('.lucide-chevron-up').click();
+		await sectionRow(page, 'Overview', 0).locator('.row-icon').click();
 
 		await expect(
 			page.getByText('Overview (4 widgets)', { exact: true }).first(),
 		).toBeVisible();
 
 		// Restore.
-		await sectionRow(page, 'Overview (4 widgets)')
-			.locator('.lucide-chevron-down.row-icon')
-			.click();
+		await sectionRow(page, 'Overview (4 widgets)').locator('.row-icon').click();
 		await expect(
 			page.getByText('Overview (4 widgets)', { exact: true }),
 		).toHaveCount(0);
@@ -148,26 +145,22 @@ test.describe('Dashboard Detail — Sections', () => {
 		const dbCalls = page.getByText('DB Calls RPS', { exact: true }).first();
 		await dbCalls.scrollIntoViewIfNeeded();
 		await expect(dbCalls).toBeVisible({ timeout: 15_000 });
-		await sectionRow(page, 'DB Metrics').locator('.lucide-chevron-up').click();
+		await sectionRow(page, 'DB Metrics').locator('.row-icon').click();
 		await expect(
 			page.getByText(/^DB Metrics \(\d+ widgets?\)$/).first(),
 		).toBeVisible();
 
 		// While collapsed, "DB Calls RPS" should fully unmount.
-		await expect(page.getByText('DB Calls RPS', { exact: true })).toHaveCount(
-			0,
-		);
+		await expect(page.getByText('DB Calls RPS', { exact: true })).toHaveCount(0);
 
 		await sectionRow(page, /^DB Metrics \(\d+ widgets?\)$/)
-			.locator('.lucide-chevron-down.row-icon')
+			.locator('.row-icon')
 			.click();
 
 		await expect(
 			page.getByText('DB Calls RPS', { exact: true }).first(),
 		).toBeVisible();
-		await expect(
-			page.getByText(/^DB Metrics \(\d+ widgets?\)$/),
-		).toHaveCount(0);
+		await expect(page.getByText(/^DB Metrics \(\d+ widgets?\)$/)).toHaveCount(0);
 	});
 
 	// ─── Section options menu (Rename / New Panel / Remove Section) ──────────
@@ -226,9 +219,7 @@ test.describe('Dashboard Detail — Sections', () => {
 			.getByRole('button', { name: 'Rename' })
 			.click();
 		const restoreDialog = page.getByRole('dialog', { name: 'Rename Section' });
-		const restoreInput = restoreDialog.getByPlaceholder(
-			'Enter row name here...',
-		);
+		const restoreInput = restoreDialog.getByPlaceholder('Enter row name here...');
 		await restoreInput.click();
 		await restoreInput.fill('DB Metrics');
 		await restoreDialog.getByRole('button', { name: 'Apply Changes' }).click();
@@ -302,17 +293,15 @@ test.describe('Dashboard Detail — Sections', () => {
 		await putResponse;
 
 		await page.waitForURL((url) => !url.pathname.includes('/new'));
-		await expect(page.getByText(panelName, { exact: true }).first()).toBeVisible();
+		await expect(
+			page.getByText(panelName, { exact: true }).first(),
+		).toBeVisible();
 
-
-		// Cleanup: open the new panel's ⋮ menu and delete via the confirm
-		// dialog. The PUT-on-OK pattern again ensures the canvas has settled
-		// before the test ends.
 		const panelTitle = page.getByText(panelName, { exact: true }).first();
 		await panelTitle.hover();
 		const panelContainer = panelTitle.locator('../..');
 		await panelContainer.getByTestId('widget-header-options').click();
-		await page.getByRole('menuitem', { name: 'delete Delete' }).click();
+		await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
 
 		const deleteDialog = page.getByRole('dialog', { name: 'Delete' });
 		await expect(deleteDialog).toBeVisible();
@@ -335,8 +324,6 @@ test.describe('Dashboard Detail — Sections', () => {
 
 		const sectionName = `Temp Section ${Date.now()}`;
 
-		// Enter edit mode via the toolbar options popup. The "New section"
-		// button only appears once edit mode is unlocked.
 		await page.getByTestId('options').click();
 		await page.getByRole('button', { name: 'New section' }).click();
 
@@ -352,9 +339,6 @@ test.describe('Dashboard Detail — Sections', () => {
 			page.getByText(sectionName, { exact: true }).first(),
 		).toBeVisible();
 
-		// Remove the section via its options menu. "Delete Row" is the
-		// admin-only confirm dialog; verify the title before clicking OK so
-		// the test fails loudly if the dialog name regresses.
 		await sectionRow(page, sectionName).locator('.settings-icon').click();
 		await page
 			.getByRole('tooltip')
@@ -387,31 +371,27 @@ test.describe('Dashboard Detail — Sections', () => {
 	}) => {
 		await gotoApmDashboard(page);
 
-		await sectionRow(page, 'DB Metrics').locator('.lucide-chevron-up').click();
+		await sectionRow(page, 'DB Metrics').locator('.row-icon').click();
 		await expect(
 			page.getByText(/^DB Metrics \(\d+ widgets?\)$/).first(),
 		).toBeVisible();
 
-		await sectionRow(page, 'External calls')
-			.locator('.lucide-chevron-up')
-			.click();
+		await sectionRow(page, 'External calls').locator('.row-icon').click();
 		await expect(
 			page.getByText(/^External calls \(\d+ widgets?\)$/).first(),
 		).toBeVisible();
 
 		// Restore both so the test leaves no state behind.
 		await sectionRow(page, /^DB Metrics \(\d+ widgets?\)$/)
-			.locator('.lucide-chevron-down.row-icon')
+			.locator('.row-icon')
 			.click();
 		await sectionRow(page, /^External calls \(\d+ widgets?\)$/)
-			.locator('.lucide-chevron-down.row-icon')
+			.locator('.row-icon')
 			.click();
-		await expect(
-			page.getByText(/^DB Metrics \(\d+ widgets?\)$/),
-		).toHaveCount(0);
-		await expect(
-			page.getByText(/^External calls \(\d+ widgets?\)$/),
-		).toHaveCount(0);
+		await expect(page.getByText(/^DB Metrics \(\d+ widgets?\)$/)).toHaveCount(0);
+		await expect(page.getByText(/^External calls \(\d+ widgets?\)$/)).toHaveCount(
+			0,
+		);
 	});
 
 	test('TC-10 panels inside a collapsed section are not in the DOM', async ({
@@ -424,7 +404,7 @@ test.describe('Dashboard Detail — Sections', () => {
 		await dbPanel.first().scrollIntoViewIfNeeded();
 		await expect(dbPanel.first()).toBeVisible();
 
-		await sectionRow(page, 'DB Metrics').locator('.lucide-chevron-up').click();
+		await sectionRow(page, 'DB Metrics').locator('.row-icon').click();
 		await expect(
 			page.getByText(/^DB Metrics \(\d+ widgets?\)$/).first(),
 		).toBeVisible();
@@ -434,7 +414,7 @@ test.describe('Dashboard Detail — Sections', () => {
 
 		// Restore.
 		await sectionRow(page, /^DB Metrics \(\d+ widgets?\)$/)
-			.locator('.lucide-chevron-down.row-icon')
+			.locator('.row-icon')
 			.click();
 		await expect(dbPanel.first()).toBeVisible();
 	});

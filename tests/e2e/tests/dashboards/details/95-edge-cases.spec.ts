@@ -53,11 +53,7 @@ function encodeVariables(payload: Record<string, unknown>): string {
 	return encodeURIComponent(encodeURIComponent(JSON.stringify(payload)));
 }
 
-async function gotoDetail(
-	page: Page,
-	id: string,
-	query = '',
-): Promise<void> {
+async function gotoDetail(page: Page, id: string, query = ''): Promise<void> {
 	await page.goto(`/dashboard/${id}${query}`);
 }
 

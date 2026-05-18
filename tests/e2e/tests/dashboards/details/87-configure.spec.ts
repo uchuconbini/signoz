@@ -41,10 +41,7 @@ async function seedVariablesDashboard(
 	if (!dashboardsHelpers.createVariablesDashboardViaApi) {
 		throw new Error('createVariablesDashboardViaApi helper is not available');
 	}
-	const id = await dashboardsHelpers.createVariablesDashboardViaApi(
-		page,
-		title,
-	);
+	const id = await dashboardsHelpers.createVariablesDashboardViaApi(page, title);
 	seedIds.add(id);
 	// Wait for the seeded dashboard's variables to fully resolve before any
 	// caller test acts on them. Variables with defaults already have
@@ -95,9 +92,7 @@ async function deleteVariableByName(page: Page, varName: string) {
 	// search; `.variable-item` (or the variable row container) wraps the
 	// hover-revealed delete button.
 	await nameCell
-		.locator(
-			'xpath=ancestor::*[contains(@class,"variable-item") or self::tr][1]',
-		)
+		.locator('xpath=ancestor::*[contains(@class,"variable-item") or self::tr][1]')
 		.locator('.delete-variable-button')
 		.first()
 		.dispatchEvent('click');
@@ -124,9 +119,10 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await expect(dialog.getByRole('tab', { name: 'Variables' })).toBeVisible();
 		await expect(dialog.getByRole('tab', { name: 'Publish' })).toBeVisible();
 
-		await expect(
-			dialog.getByRole('tab', { name: 'Overview' }),
-		).toHaveAttribute('aria-selected', 'true');
+		await expect(dialog.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
+			'aria-selected',
+			'true',
+		);
 		await expect(
 			dialog.getByRole('tabpanel', { name: 'Overview' }),
 		).toBeVisible();
@@ -151,9 +147,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await nameInput.fill('');
 		await nameInput.fill(updated);
 
-		await dialog
-			.getByTestId('dashboard-desc')
-			.fill('Automated test description');
+		await dialog.getByTestId('dashboard-desc').fill('Automated test description');
 
 		const tagInput = dialog.getByPlaceholder('Start typing your tag name');
 		await tagInput.fill(`e2e-tag-${ts}`);
@@ -163,8 +157,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await saveBtn.scrollIntoViewIfNeeded();
 		const [putResp] = await Promise.all([
 			page.waitForResponse(
-				(r) =>
-					r.request().method() === 'PUT' && /\/dashboards\//.test(r.url()),
+				(r) => r.request().method() === 'PUT' && /\/dashboards\//.test(r.url()),
 			),
 			saveBtn.click({ force: true }),
 		]);
@@ -196,9 +189,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await discard.click();
 
 		await expect(nameInput).toHaveValue(original);
-		await expect(
-			dialog.getByRole('button', { name: 'Save' }),
-		).not.toBeVisible();
+		await expect(dialog.getByRole('button', { name: 'Save' })).not.toBeVisible();
 
 		await dialog.getByRole('button', { name: /close/i }).first().click();
 	});
@@ -256,9 +247,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await dialog.getByRole('tab', { name: 'Variables' }).click();
 		await dialog.getByTestId('add-new-variable').click();
 
-		await dialog
-			.getByPlaceholder('Unique name of the variable')
-			.fill(varName);
+		await dialog.getByPlaceholder('Unique name of the variable').fill(varName);
 		await dialog.getByRole('button', { name: 'Textbox' }).click();
 
 		const saveBtn = dialog.getByRole('button', { name: 'Save Variable' });
@@ -300,9 +289,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await dialog.getByRole('tab', { name: 'Variables' }).click();
 		await dialog.getByTestId('add-new-variable').click();
 
-		await dialog
-			.getByPlaceholder('Unique name of the variable')
-			.fill(varName);
+		await dialog.getByPlaceholder('Unique name of the variable').fill(varName);
 		await dialog.getByRole('button', { name: 'Custom' }).click();
 
 		await dialog
@@ -342,9 +329,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await dialog.getByRole('tab', { name: 'Variables' }).click();
 		await dialog.getByTestId('add-new-variable').click();
 
-		await dialog
-			.getByPlaceholder('Unique name of the variable')
-			.fill(varName);
+		await dialog.getByPlaceholder('Unique name of the variable').fill(varName);
 		await dialog.getByRole('button', { name: /Query/ }).click();
 
 		await expect(dialog.locator('.monaco-editor').first()).toBeVisible();
@@ -381,9 +366,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 
 		const dialog = await openConfigureDrawer(page);
 		await dialog.getByRole('tab', { name: 'Publish' }).click();
-		await expect(
-			dialog.getByRole('tabpanel', { name: 'Publish' }),
-		).toBeVisible();
+		await expect(dialog.getByRole('tabpanel', { name: 'Publish' })).toBeVisible();
 
 		await expect(
 			dialog.getByText(
@@ -409,9 +392,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 	// `test` and implement when the corresponding feature ships or the seed
 	// gains the necessary state.
 
-	test('TC-11 edit existing variable — rename', async ({
-		authedPage: page,
-	}) => {
+	test('TC-11 edit existing variable — rename', async ({ authedPage: page }) => {
 		test.skip(
 			!hasVariablesHelper,
 			'createVariablesDashboardViaApi helper not available',
@@ -483,9 +464,9 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await expect(dialog.locator('.monaco-editor').first()).toBeVisible();
 
 		// The previous Custom-specific fields must no longer be visible.
-		await expect(
-			dialog.getByPlaceholder(/Comma separated values/i),
-		).toHaveCount(0);
+		await expect(dialog.getByPlaceholder(/Comma separated values/i)).toHaveCount(
+			0,
+		);
 
 		// Discard rather than save — saving without filling the new query
 		// would leave a half-configured Query variable. The contract this TC
@@ -573,9 +554,7 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		await dialog.getByRole('tab', { name: 'Variables' }).click();
 		await dialog.getByTestId('add-new-variable').click();
 
-		await dialog
-			.getByPlaceholder('Unique name of the variable')
-			.fill('tb_env');
+		await dialog.getByPlaceholder('Unique name of the variable').fill('tb_env');
 		await dialog.getByRole('button', { name: 'Textbox' }).click();
 
 		// Save Variable should refuse to enable while the name collides with
@@ -587,11 +566,13 @@ test.describe('Dashboard Detail — Configure drawer', () => {
 		// Either Save is disabled, or an explicit error is shown — both are
 		// valid contracts. `Promise.race` between the two assertions tolerates
 		// whichever the UI provides.
-		await expect.poll(async () => {
-			const disabled = await saveBtn.isDisabled().catch(() => false);
-			const err = await errorMsg.isVisible().catch(() => false);
-			return disabled || err;
-		}).toBeTruthy();
+		await expect
+			.poll(async () => {
+				const disabled = await saveBtn.isDisabled().catch(() => false);
+				const err = await errorMsg.isVisible().catch(() => false);
+				return disabled || err;
+			})
+			.toBeTruthy();
 
 		await dialog.getByRole('button', { name: 'Discard' }).click();
 		await dialog.getByRole('button', { name: /close/i }).first().click();

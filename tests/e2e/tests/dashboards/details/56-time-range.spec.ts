@@ -57,9 +57,7 @@ test.describe('Dashboard Detail — Time Range', () => {
 
 		await openTimePicker(page);
 
-		const refetch = page.waitForResponse((r) =>
-			r.url().includes('/query_range'),
-		);
+		const refetch = page.waitForResponse((r) => r.url().includes('/query_range'));
 		await page.getByRole('button', { name: 'Last 1 hour 1h' }).click();
 		const response = await refetch;
 
@@ -92,9 +90,7 @@ test.describe('Dashboard Detail — Time Range', () => {
 
 		await openTimePicker(page);
 		await page.getByRole('button', { name: 'Last 1 day 1d' }).click();
-		await expect(
-			page.getByRole('textbox', { name: 'Last 1 day' }),
-		).toBeVisible();
+		await expect(page.getByRole('textbox', { name: 'Last 1 day' })).toBeVisible();
 		await expect(page).toHaveURL(/relativeTime=1d/);
 		await expect(page).not.toHaveURL(/relativeTime=6h/);
 	});
@@ -127,9 +123,7 @@ test.describe('Dashboard Detail — Time Range', () => {
 			.first()
 			.click();
 
-		const refetch = page.waitForResponse((r) =>
-			r.url().includes('/query_range'),
-		);
+		const refetch = page.waitForResponse((r) => r.url().includes('/query_range'));
 		await page.getByRole('button', { name: 'Apply' }).click();
 		const response = await refetch;
 
@@ -165,15 +159,13 @@ test.describe('Dashboard Detail — Time Range', () => {
 		await expect(page.getByText('UTC', { exact: true }).first()).toBeVisible();
 	});
 
-	test('TC-05 refresh-interval popup contents', async ({
-		authedPage: page,
-	}) => {
+	test('TC-05 refresh-interval popup contents', async ({ authedPage: page }) => {
 		await page.goto(`/dashboard/${apmId}`);
 		await expect(
 			page.getByRole('button', { name: /dashboard-icon APM Metrics/ }),
 		).toBeVisible();
 
-		await page.getByRole('button', { name: 'caret-down' }).click();
+		await page.getByRole('button', { name: 'Set auto refresh' }).click();
 
 		const autoRefresh = page.getByRole('checkbox', { name: 'Auto Refresh' });
 		await expect(autoRefresh).toBeVisible();
@@ -207,7 +199,7 @@ test.describe('Dashboard Detail — Time Range', () => {
 			page.getByRole('button', { name: /dashboard-icon APM Metrics/ }),
 		).toBeVisible();
 
-		await page.getByRole('button', { name: 'caret-down' }).click();
+		await page.getByRole('button', { name: 'Set auto refresh' }).click();
 
 		const autoRefresh = page.getByRole('checkbox', { name: 'Auto Refresh' });
 		await autoRefresh.click();
@@ -232,10 +224,8 @@ test.describe('Dashboard Detail — Time Range', () => {
 			page.getByText('Latency', { exact: true }).first(),
 		).toBeVisible();
 
-		const refetch = page.waitForResponse((r) =>
-			r.url().includes('/query_range'),
-		);
-		await page.getByRole('button', { name: 'sync' }).click();
+		const refetch = page.waitForResponse((r) => r.url().includes('/query_range'));
+		await page.locator('.refresh-btn button').click();
 		const response = await refetch;
 		// 4xx is expected without seeded telemetry; only 5xx is a failure.
 		// The sync click successfully triggering a query_range fetch is the

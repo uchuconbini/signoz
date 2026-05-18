@@ -113,16 +113,16 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		// because panelTypes !== TABLE.
 		await expect(menu.getByRole('menuitem')).toHaveCount(5);
 		await expect(
-			menu.getByRole('menuitem', { name: 'fullscreen View' }),
+			menu.getByRole('menuitem', { name: 'View', exact: true }),
 		).toBeVisible();
 		await expect(
-			menu.getByRole('menuitem', { name: 'edit Edit' }),
+			menu.getByRole('menuitem', { name: 'Edit', exact: true }),
 		).toBeVisible();
 		await expect(
-			menu.getByRole('menuitem', { name: 'copy Clone' }),
+			menu.getByRole('menuitem', { name: 'Clone', exact: true }),
 		).toBeVisible();
 		await expect(
-			menu.getByRole('menuitem', { name: 'delete Delete' }),
+			menu.getByRole('menuitem', { name: 'Delete', exact: true }),
 		).toBeVisible();
 		await expect(
 			menu.getByRole('menuitem', { name: /Create Alerts/ }),
@@ -146,7 +146,8 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		// panelTypes === TABLE.
 		await expect(
 			menu.getByRole('menuitem', {
-				name: 'cloud-download Download as CSV',
+				name: 'Download as CSV',
+				exact: true,
 			}),
 		).toBeVisible();
 		await expect(
@@ -167,7 +168,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		).toBeVisible();
 
 		const menu = await openPanelMoreMenu(page, TIME_SERIES_PANEL);
-		const viewItem = menu.getByRole('menuitem', { name: 'fullscreen View' });
+		const viewItem = menu.getByRole('menuitem', { name: 'View', exact: true });
 		// The View menuitem is `disabled: queryResponse.isFetching` — wait
 		// for it to become enabled before clicking, otherwise the click is a
 		// no-op and the dialog never opens.
@@ -192,7 +193,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		).toBeVisible();
 
 		const menu = await openPanelMoreMenu(page, TIME_SERIES_PANEL);
-		const viewItem = menu.getByRole('menuitem', { name: 'fullscreen View' });
+		const viewItem = menu.getByRole('menuitem', { name: 'View', exact: true });
 		await expect(viewItem).toBeEnabled();
 		await viewItem.click();
 
@@ -209,10 +210,9 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		const canvas = dialog.locator('canvas');
 		const noData = dialog.getByText(/no data/i);
 		await expect
-			.poll(
-				async () => (await canvas.count()) + (await noData.count()),
-				{ timeout: 30_000 },
-			)
+			.poll(async () => (await canvas.count()) + (await noData.count()), {
+				timeout: 30_000,
+			})
 			.toBeGreaterThan(0);
 
 		await dialog.getByRole('button', { name: 'Close' }).click();
@@ -268,7 +268,8 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 			page.waitForEvent('download'),
 			menu
 				.getByRole('menuitem', {
-					name: 'cloud-download Download as CSV',
+					name: 'Download as CSV',
+					exact: true,
 				})
 				.click(),
 		]);
@@ -291,7 +292,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		const beforeCount = await titleLocator.count();
 
 		const menu = await openPanelMoreMenu(page, TIME_SERIES_PANEL);
-		const cloneItem = menu.getByRole('menuitem', { name: 'copy Clone' });
+		const cloneItem = menu.getByRole('menuitem', { name: 'Clone', exact: true });
 		await expect(cloneItem).toBeEnabled();
 		await cloneItem.click();
 
@@ -312,16 +313,14 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		await page.waitForURL((url) => !url.pathname.includes('/new'));
 		await expect(titleLocator).toHaveCount(beforeCount + 1);
 
-		// Per-test cleanup: delete the newly cloned panel so it does not
-		// leak into subsequent tests. The clone is the last panel with this
-		// title in DOM order — index `beforeCount`.
+		// Cleanup the cloned panel — its index is `beforeCount` (the last match).
 		const cleanupMenu = await openPanelMoreMenu(
 			page,
 			TIME_SERIES_PANEL,
 			beforeCount,
 		);
 		await cleanupMenu
-			.getByRole('menuitem', { name: 'delete Delete' })
+			.getByRole('menuitem', { name: 'Delete', exact: true })
 			.click();
 		const confirmDialog = page.getByRole('dialog', { name: 'Delete' });
 		await expect(confirmDialog).toBeVisible();
@@ -340,13 +339,10 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		// Clone a disposable panel — never mutate the seed's original
 		// `Latency` panel because sibling specs depend on it.
 		const cloneMenu = await openPanelMoreMenu(page, TIME_SERIES_PANEL);
-		await cloneMenu.getByRole('menuitem', { name: 'copy Clone' }).click();
+		await cloneMenu.getByRole('menuitem', { name: 'Clone', exact: true }).click();
 		await page.waitForURL(/\/new/);
 		await page.getByTestId('new-widget-save').click();
-		await page
-			.getByRole('dialog')
-			.getByRole('button', { name: 'OK' })
-			.click();
+		await page.getByRole('dialog').getByRole('button', { name: 'OK' }).click();
 		await page.waitForURL((url) => !url.pathname.includes('/new'));
 		await expect(titleLocator).toHaveCount(beforeCount + 1);
 
@@ -357,7 +353,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 			beforeCount,
 		);
 		await deleteMenu
-			.getByRole('menuitem', { name: 'delete Delete' })
+			.getByRole('menuitem', { name: 'Delete', exact: true })
 			.click();
 
 		const dialog = page.getByRole('dialog', { name: 'Delete' });
@@ -369,9 +365,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		await expect(titleLocator).toHaveCount(beforeCount);
 	});
 
-	test('TC-09 Cancel delete keeps the panel', async ({
-		authedPage: page,
-	}) => {
+	test('TC-09 Cancel delete keeps the panel', async ({ authedPage: page }) => {
 		await gotoDetail(page, apmDashboardId);
 		const titleLocator = page.getByText(TIME_SERIES_PANEL, { exact: true });
 		await expect(titleLocator.first()).toBeVisible();
@@ -379,13 +373,10 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 
 		// Clone a disposable panel to operate on.
 		const cloneMenu = await openPanelMoreMenu(page, TIME_SERIES_PANEL);
-		await cloneMenu.getByRole('menuitem', { name: 'copy Clone' }).click();
+		await cloneMenu.getByRole('menuitem', { name: 'Clone', exact: true }).click();
 		await page.waitForURL(/\/new/);
 		await page.getByTestId('new-widget-save').click();
-		await page
-			.getByRole('dialog')
-			.getByRole('button', { name: 'OK' })
-			.click();
+		await page.getByRole('dialog').getByRole('button', { name: 'OK' }).click();
 		await page.waitForURL((url) => !url.pathname.includes('/new'));
 		await expect(titleLocator).toHaveCount(beforeCount + 1);
 
@@ -395,7 +386,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 			beforeCount,
 		);
 		await deleteMenu
-			.getByRole('menuitem', { name: 'delete Delete' })
+			.getByRole('menuitem', { name: 'Delete', exact: true })
 			.click();
 
 		const dialog = page.getByRole('dialog', { name: 'Delete' });
@@ -414,7 +405,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 			beforeCount,
 		);
 		await cleanupMenu
-			.getByRole('menuitem', { name: 'delete Delete' })
+			.getByRole('menuitem', { name: 'Delete', exact: true })
 			.click();
 		const confirmDialog = page.getByRole('dialog', { name: 'Delete' });
 		await confirmDialog.getByRole('button', { name: 'OK' }).click();
@@ -459,12 +450,15 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 		// View action's URL transition — we cannot hard-code a uuid.
 		await gotoDetail(page, apmDashboardId);
 		const menu = await openPanelMoreMenu(page, TIME_SERIES_PANEL);
-		const viewItem = menu.getByRole('menuitem', { name: 'fullscreen View' });
+		const viewItem = menu.getByRole('menuitem', { name: 'View', exact: true });
 		await expect(viewItem).toBeEnabled();
 		await viewItem.click();
 		await expect(page).toHaveURL(/expandedWidgetId=/);
 		const expandedUrl = page.url();
-		await page.getByRole('dialog', { name: TIME_SERIES_PANEL }).getByRole('button', { name: 'Close' }).click();
+		await page
+			.getByRole('dialog', { name: TIME_SERIES_PANEL })
+			.getByRole('button', { name: 'Close' })
+			.click();
 		await expect(page).not.toHaveURL(/expandedWidgetId=/);
 
 		// Now hard-navigate to the captured deep-link in a fresh page state.
@@ -507,10 +501,6 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 
 		expect(errors).toHaveLength(0);
 	});
-
-	// TC-13 asserts the panel renders chart data from the bootstrap golden
-	// seed (Playwright globalSetup refreshes timestamps before every test
-	// session, so the data is always within default panel windows).
 
 	test('TC-13 panel renders chart data from the bootstrap golden seed', async ({
 		authedPage: page,
@@ -556,10 +546,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 	}) => {
 		await gotoDetail(page, apmDashboardId);
 
-		// "DB Calls RPS" is a single-instance Time Series panel in APM Metrics
-		// — a stable sibling we can assert is still on the canvas after a
-		// clone+delete round-trip on the Latency panel. Scroll into view since
-		// it lives in a later section.
+		// "DB Calls RPS" is a stable sibling we check survives the round-trip.
 		const sibling = page.getByText('DB Calls RPS', { exact: true }).first();
 		await sibling.scrollIntoViewIfNeeded();
 		await expect(sibling).toBeVisible();
@@ -569,13 +556,10 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 
 		// Clone first so the test is read-only at the seed level.
 		const cloneMenu = await openPanelMoreMenu(page, TIME_SERIES_PANEL);
-		await cloneMenu.getByRole('menuitem', { name: 'copy Clone' }).click();
+		await cloneMenu.getByRole('menuitem', { name: 'Clone', exact: true }).click();
 		await page.waitForURL(/\/new/);
 		await page.getByTestId('new-widget-save').click();
-		await page
-			.getByRole('dialog')
-			.getByRole('button', { name: 'OK' })
-			.click();
+		await page.getByRole('dialog').getByRole('button', { name: 'OK' }).click();
 		await page.waitForURL((url) => !url.pathname.includes('/new'));
 		await expect(titleLocator).toHaveCount(beforeCount + 1);
 
@@ -586,7 +570,7 @@ test.describe('Dashboard Detail Page — Panel Actions', () => {
 			beforeCount,
 		);
 		await deleteMenu
-			.getByRole('menuitem', { name: 'delete Delete' })
+			.getByRole('menuitem', { name: 'Delete', exact: true })
 			.click();
 		await page
 			.getByRole('dialog', { name: 'Delete' })

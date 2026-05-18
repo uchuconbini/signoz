@@ -73,12 +73,10 @@ test.describe('Dashboard Detail Page — Viewing', () => {
 		await expect(
 			page.getByRole('textbox', { name: /Last \d+/ }).first(),
 		).toBeVisible();
-		await expect(page.getByRole('button', { name: 'sync' })).toBeVisible();
+		await expect(page.locator('.refresh-btn button')).toBeVisible();
 		await expect(
-			page.getByRole('button', { name: 'caret-down' }),
+			page.getByRole('button', { name: 'Set auto refresh' }),
 		).toBeVisible();
-		// `lock-unlock-dashboard` lives inside the Settings popover, not the
-		// toolbar itself — the popover trigger is the `options` button below.
 		await expect(page.getByTestId('options')).toBeVisible();
 		await expect(page.getByTestId('show-drawer')).toBeVisible();
 		await expect(page.getByTestId('add-panel-header')).toBeVisible();
@@ -94,7 +92,10 @@ test.describe('Dashboard Detail Page — Viewing', () => {
 			page.getByRole('button', { name: /Dashboard \// }),
 		).toBeVisible();
 
-		await page.getByRole('button', { name: 'Dashboard /' }).click();
+		// `force: true` — the expanded sidenav can intercept pointer events.
+		await page
+			.getByRole('button', { name: 'Dashboard /' })
+			.click({ force: true });
 
 		await expect(page).toHaveURL(/\/dashboard$/);
 		await expect(
@@ -176,18 +177,11 @@ test.describe('Dashboard Detail Page — Viewing', () => {
 	test('TC-07 navigating from the dashboards list lands on the detail page', async ({
 		authedPage: page,
 	}) => {
-		// Mirror what the list spec validates — but as the entry path into the
-		// detail page. The two suites share `apm-metrics.json` and the same
-		// helpers, so a green TC here proves the seam between list and detail
-		// is intact.
 		await page.goto('/dashboard');
 		await expect(
 			page.getByRole('heading', { name: 'Dashboards', level: 1 }),
 		).toBeVisible();
 
-		// Filter to the seeded APM dashboard via the list search and use the
-		// row action menu's View button — the documented navigation path the
-		// list spec exercises.
 		await page
 			.getByPlaceholder('Search by name, description, or tags...')
 			.fill(APM_METRICS_TITLE);
@@ -195,12 +189,8 @@ test.describe('Dashboard Detail Page — Viewing', () => {
 		const actionIcon = page.getByTestId('dashboard-action-icon').first();
 		await actionIcon.scrollIntoViewIfNeeded();
 		await actionIcon.click();
-		await page
-			.getByRole('tooltip')
-			.getByRole('button', { name: 'View' })
-			.click();
+		await page.getByRole('tooltip').getByRole('button', { name: 'View' }).click();
 
-		// Land on the detail page — breadcrumb and at least one panel render.
 		await expect(page).toHaveURL(/\/dashboard\/[0-9a-f-]+/);
 		await expect(
 			page.getByRole('button', {

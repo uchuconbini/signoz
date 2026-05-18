@@ -1,6 +1,11 @@
 import path from 'path';
 
-import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import {
+	expect,
+	type APIRequestContext,
+	type Locator,
+	type Page,
+} from '@playwright/test';
 
 import apmMetricsTemplate from '../testdata/apm-metrics.json';
 import chartDataTemplate from '../testdata/chart-data-dashboard.json';
@@ -84,7 +89,6 @@ export async function createDashboardViaApi(
 ): Promise<string> {
 	return postDashboard(page, { title, uploadedGrafana: false });
 }
-
 
 /**
  * Generic helper: POST a dashboard with the given title, then PUT the full
@@ -268,10 +272,9 @@ export async function awaitVariablesResolved(
 	await expect
 		.poll(
 			async () => {
-				const res = await page.request.get(
-					`/api/v1/dashboards/${dashboardId}`,
-					{ headers: { Authorization: `Bearer ${token}` } },
-				);
+				const res = await page.request.get(`/api/v1/dashboards/${dashboardId}`, {
+					headers: { Authorization: `Bearer ${token}` },
+				});
 				if (!res.ok()) {
 					return false;
 				}
